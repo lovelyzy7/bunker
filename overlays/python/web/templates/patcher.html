@@ -15,7 +15,7 @@
   </dl>
   <div class="loop-meter" role="img" aria-label="Week {{ calendar.week }} of {{ calendar.weeks }}"><i style="width: {{ calendar.progress }}%"></i></div>
   <div class="label">Move ahead</div>
-  <div class="actions" style="margin-top: 0">
+  <div class="actions">
     <form action="/patcher/calendar/next" method="get"><button type="submit" class="secondary">Next update</button></form>
     <form action="/patcher/calendar/next" method="get"><input type="hidden" name="by" value="week"><button type="submit" class="secondary">Next week</button></form>
     <form action="/patcher/calendar/jump" method="get"><button type="submit" class="secondary">Jump to…</button></form>
