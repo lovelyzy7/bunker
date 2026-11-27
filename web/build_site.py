@@ -27,7 +27,11 @@ ROOT = Path(__file__).resolve().parents[1]
 # 汉化层（F2/F3）：fix3 权威表 + 上游 fix3 映射面 + 字体 payload 四条目（双客户端）
 # + L6 验证门，随站点离线可用；modmenu 走 bundles/modmenu.zip（既有）。
 PYTHON = [
+    # Lunar Tear's licence, which the APK ships as LUNAR_TEAR_LICENSE.txt when the launcher
+    # has none (assemble_apk.lunar_tear_license). The web builder serves it at /repo/… so
+    # updates built from older tags read Lunar Tear's licence, not Bunker's.
     "LICENSE",
+    "upstream/lunar-tear/LICENSE",
     "web/webbuild.py",
     "android/tools/apk_sign.py",
     "android/tools/axml.py",
@@ -73,6 +77,8 @@ PYTHON = [
     "web/signing/nier-en-key.pem",
     "web/signing/nier-en-cert.der",
 ]
+# Mirror paths served from another file of the repository.
+SOURCES = {"LICENSE": "upstream/lunar-tear/LICENSE"}
 # 字体 payload 四条目 × 双客户端（jp=payload2 / en=payload3 Hangul 版；sha 断言
 # = gate_defs.FONTS_ZH_{JP,EN}）。路径与 fix3_zh.font_payload_entries 同面。
 FONT_PAYLOADS = [
@@ -184,7 +190,7 @@ def main():
     for name in PYTHON:
         target = out / "py" / name
         target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(ROOT / name, target)
+        shutil.copy2(ROOT / SOURCES.get(name, name), target)
     (out / "py/manifest.json").write_text(json.dumps(PYTHON), encoding="utf-8")
 
     def write_zip(path, entries):

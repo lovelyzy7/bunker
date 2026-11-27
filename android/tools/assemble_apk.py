@@ -414,6 +414,18 @@ class ApkWriter:
             self.out.write(bytes(central) + eocd)
 
 
+
+LICENSE_ENTRY = "assets/lunar/LUNAR_TEAR_LICENSE.txt"
+# Lunar Tear's own licence: the repository's LICENSE is Bunker's, a different copyright.
+LUNAR_TEAR_LICENSE = ROOT / "upstream/lunar-tear/LICENSE"
+
+
+def lunar_tear_license(companion):
+    """Lunar Tear's licence: the launcher's copy (build_native.sh), else the submodule's."""
+    if LICENSE_ENTRY in companion.namelist():
+        return companion.read(LICENSE_ENTRY)
+    return LUNAR_TEAR_LICENSE.read_bytes()
+
 def assemble(apk, master, companion_apk, output, log=print, port_offset=0, menu=None,
              strict_detection=True, profile=None, notices=None):
     """Build the APK. menu=(dex files, libniermenu.so) adds the Mod Menu.
@@ -548,7 +560,7 @@ def _assemble(apk, master, companion_apk, output, work, log, port_offset, menu,
             for name in sorted(companion.namelist(), key=lambda n: (len(n), n)):
                 if re.fullmatch(r"classes\d*\.dex", name):
                     writer.add("classes%d.dex" % next_dex, companion.read(name)); next_dex += 1
-            ours = {"assets/lunar/" + MASTER, "assets/lunar/original-master.bin.e", "assets/lunar/LUNAR_TEAR_LICENSE.txt",
+            ours = {"assets/lunar/" + MASTER, "assets/lunar/original-master.bin.e", LICENSE_ENTRY,
                     "assets/lunar/build.json", "assets/lunar/game-manifest.xml"}
             for name in sorted(companion.namelist()):
                 if name.startswith(("lib/arm64-v8a/", "assets/chaquopy/", "assets/lunar/")) and name not in ours:
@@ -563,7 +575,7 @@ def _assemble(apk, master, companion_apk, output, work, log, port_offset, menu,
                 log(f"  libniermenu.so ({len(menu['lib']) >> 20} MB)…")
             writer.add("assets/lunar/" + MASTER, patched_master)
             writer.add("assets/lunar/original-master.bin.e", original_master)
-            writer.add("assets/lunar/LUNAR_TEAR_LICENSE.txt", (ROOT / "LICENSE").read_bytes())
+            writer.add(LICENSE_ENTRY, lunar_tear_license(companion))
             # What an update in place needs (build_info.py).
             info = build_info.describe(companion, len(dex), port_offset, release, menu=bool(menu))
             writer.add("assets/lunar/build.json", json.dumps(info, indent=1).encode())
@@ -607,8 +619,12 @@ def update(installed_apk, companion_apk, output, log=print):
         log("Updating the manifest…")
         manifest, _ = patch_manifest(game.read("assets/lunar/game-manifest.xml"), companion.read("AndroidManifest.xml"),
                                      old["portOffset"], release=release)
-        kept = {"assets/lunar/" + MASTER, "assets/lunar/original-master.bin.e", "assets/lunar/LUNAR_TEAR_LICENSE.txt",
+        kept = {"assets/lunar/" + MASTER, "assets/lunar/original-master.bin.e",
                 "assets/lunar/game-manifest.xml"}
+        # Lunar Tear's licence comes with the launcher, replacing one an earlier build got wrong
+        # (1.12.22 and 1.12.23 shipped Bunker's LICENSE under its name); a launcher without one keeps it.
+        if LICENSE_ENTRY not in companion.namelist():
+            kept.add(LICENSE_ENTRY)
         temporary = Path(str(output) + ".partial")
         try:
             with open(temporary, "wb") as out:
