@@ -127,6 +127,23 @@
   </div>
   <script>
   (function () {
+    // Each strip keeps its scroll place from page to page (phones scroll the
+    // strip sideways), and the open chip is always scrolled into view.
+    var strips = document.querySelectorAll(".nav-strip");
+    var stripPlace = "nav-strip-scroll";
+    function restoreStrip(name, el) {
+      var saved = null;
+      try { saved = JSON.parse(sessionStorage.getItem(stripPlace + ":" + name) || "null"); } catch (e) {}
+      if (saved) { el.scrollLeft = saved; return; }
+      var open = el.querySelector("a.on");
+      if (open) { var n = el.getBoundingClientRect(), a = open.getBoundingClientRect();
+        if (a.left < n.left || a.right > n.right) el.scrollLeft += a.left - n.left - (n.width - a.width) / 2; }
+    }
+    function keepStrips() {
+      strips.forEach(function (el) { try { sessionStorage.setItem(stripPlace + ":" + el.getAttribute("data-strip"), JSON.stringify(el.scrollLeft)); } catch (e) {} });
+    }
+    strips.forEach(function (el) { el.addEventListener("scroll", keepStrips, {passive: true}); });
+    addEventListener("pagehide", keepStrips);
     var btns = document.querySelectorAll(".nav-strip-btn");
     var strips = document.querySelectorAll(".nav-strip");
     function closeAll() {
@@ -137,7 +154,7 @@
       closeAll();
       var strip = document.querySelector('.nav-strip[data-strip="' + id + '"]');
       var btn = document.querySelector('.nav-strip-btn[data-strip="' + id + '"]');
-      if (strip && btn) { strip.classList.add("open"); btn.classList.add("on"); }
+      if (strip && btn) { strip.classList.add("open"); btn.classList.add("on"); restoreStrip(id, strip); }
     }
     btns.forEach(function (btn) {
       btn.addEventListener("click", function (e) {
