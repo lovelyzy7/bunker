@@ -136,6 +136,9 @@ func eventBoxHTML(r *http.Request, t *gameText, box masterdata.EventSummon) stri
 			}
 			fmt.Fprintf(&b, "<tr><td%s>%s ×%s</td><td class=n>%s</td></tr>", class, name, thousands(max(p.Count, 1)), have)
 		}
+		for _, p := range l.Unlimited { // the level's own unlimited prizes, drawn with the shared pool
+			fmt.Fprintf(&b, "<tr><td>%s ×%s</td><td class=n>unlimited</td></tr>", esc(possessionName(t, p.Type, p.Id)), thousands(max(p.Count, 1)))
+		}
 		b.WriteString("</table>")
 	}
 	if shared := masterdata.EventSummonUnlimited(); len(shared) > 0 {

@@ -1,10 +1,8 @@
 diff --git a/server/internal/lunarbase/main.go b/server/internal/lunarbase/main.go
 --- a/server/internal/lunarbase/main.go
 +++ b/server/internal/lunarbase/main.go
-@@ -431,6 +431,8 @@
+@@ -493,4 +493,6 @@
  		return runStoryJump(&req)
- 	case "set_arena_points": // Bunker: Pod Programs › Players (bunker_arena_points.go)
- 		return runSetArenaPoints(&req)
 +	case "set_possession_batch": // Bunker: Pod Programs › Item Editor › Set (bunker_set_items.go)
 +		return runSetPossessionBatch(&req)
  	case "":

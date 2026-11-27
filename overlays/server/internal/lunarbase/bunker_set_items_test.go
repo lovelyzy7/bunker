@@ -1,6 +1,7 @@
 package lunarbase
 
 import (
+	"encoding/json"
 	"fmt"
 	"strings"
 	"testing"
@@ -20,6 +21,19 @@ func setItemsUser(t *testing.T, path string) store.UserState {
 		t.Fatal(err)
 	}
 	return u
+}
+
+// executeReply runs a raw shim request and reports ok/error.
+func executeReply(t *testing.T, raw string) (bool, string) {
+	t.Helper()
+	var reply struct {
+		OK    bool   `json:"ok"`
+		Error string `json:"error"`
+	}
+	if err := json.Unmarshal([]byte(Execute([]byte(raw))), &reply); err != nil {
+		t.Fatal(err)
+	}
+	return reply.OK, reply.Error
 }
 
 // Pod Programs › Item Editor › Set: a stackable's count becomes the amount
@@ -48,7 +62,7 @@ func TestSetPossessionBatch(t *testing.T) {
 		{`{"action":"set_possession_batch",` + base + `,"grants":[{"possession_type":1,"possession_id":43,"count":1}]}`, "unsupported stackable item type"},
 		{`{"action":"set_possession_batch",` + base + `,"grants":[{"possession_type":11,"possession_id":0,"count":2000000000},{"possession_type":12,"possession_id":0,"count":2000000000}]}`, "the game's inventory limit"},
 	} {
-		ok, msg := arenaReply(t, tc.raw)
+		ok, msg := executeReply(t, tc.raw)
 		if ok || msg == "" || !strings.Contains(msg, tc.want) {
 			t.Fatalf("%s: ok %v error %q, want %q", tc.raw, ok, msg, tc.want)
 		}
