@@ -513,7 +513,9 @@ public final class MainActivity extends ControllerActivity {
         new Thread(()->{
             String error;
             try(ParcelFileDescriptor fd=getContentResolver().openFileDescriptor(uri,"rwt")){
-                error=fd==null?Text.of("Can't open that file"):NativeBridge.exportLogs(FilesStore.logs(this).getAbsolutePath(),fd.getFd(),info);
+                error=fd==null?Text.of("Can't open that file"):NativeBridge.exportAppLogs(
+                    FilesStore.logs(this).getAbsolutePath(),getFilesDir().getAbsolutePath(),
+                    new File(getFilesDir(),"tools").getAbsolutePath(),fd.getFd(),info);
             }catch(Exception e){error=e.getMessage();}
             String result=error;
             runOnUiThread(()->dialog().setTitle(result==null||result.isEmpty()?Text.of("Lunar Tear log exported"):Text.of("Export failed"))
