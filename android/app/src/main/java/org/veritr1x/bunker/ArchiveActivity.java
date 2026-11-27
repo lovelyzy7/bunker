@@ -13,7 +13,7 @@ import org.json.JSONObject;
 import java.io.File;
 
 /** The Archive: story, records, characters, pictures, movies and music from the imported game files. Read only, so the game keeps running. */
-public final class ArchiveActivity extends Activity {
+public final class ArchiveActivity extends ControllerActivity {
     private WebView web;
     private TextView message;
     private FrameLayout stage;

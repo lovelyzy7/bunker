@@ -132,7 +132,7 @@ class TabStrip(unittest.TestCase):
     def test_deck_builder_reload_backs_off_when_leaving(self):
         text = (ROOT / "overlays/python/web/templates/deck_builder.html").read_text(encoding="utf-8")
         self.assertIn("beforeunload", text)
-        self.assertIn("if (PREPARING) prepare(null).then(() => { if (!leaving) location.reload(); });", text)
+        self.assertIn("if (PREPARING) prepare(null).then(ok => { if (ok && !leaving) location.reload(); });", text)
 
 
 if __name__ == "__main__":

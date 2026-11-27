@@ -22,7 +22,7 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
 
-public final class MainActivity extends Activity {
+public final class MainActivity extends ControllerActivity {
     private static final int ASSETS=10, MASTER=11, BACKUP=12, SAVE=13, ARCHIVE=14, LINK=15, LOGS=16;
     // Set while the player turns on All files access for "use in place".
     private boolean awaitingAccess;
@@ -69,7 +69,15 @@ public final class MainActivity extends Activity {
 
     private final Runnable tick=new Runnable(){public void run(){query(1);refresh();handler.postDelayed(this,700);}};
     private int dp(int n){return look.dp(n);}
-    private AlertDialog.Builder dialog(){return new AlertDialog.Builder(this,look.dark?android.R.style.Theme_DeviceDefault_Dialog_Alert:android.R.style.Theme_DeviceDefault_Light_Dialog_Alert);}
+    private AlertDialog.Builder dialog(){
+        return new AlertDialog.Builder(this,look.dark?android.R.style.Theme_DeviceDefault_Dialog_Alert:android.R.style.Theme_DeviceDefault_Light_Dialog_Alert) {
+            @Override public AlertDialog create() {
+                AlertDialog dialog = super.create();
+                DisplayPatch.controlDialog(MainActivity.this, dialog);
+                return dialog;
+            }
+        };
+    }
     private LinearLayout panel(){
         LinearLayout p=new LinearLayout(this);p.setOrientation(LinearLayout.VERTICAL);p.setBackground(look.frame());
         int pad=look.framePadding();p.setPadding(pad,pad-dp(4),pad,pad-dp(4));return p;
@@ -318,6 +326,7 @@ public final class MainActivity extends Activity {
     private void showOptions(View anchor){
         boolean idle=!busy&&!running&&!tools;
         Dialog menu=new Dialog(this);menu.requestWindowFeature(Window.FEATURE_NO_TITLE);
+        DisplayPatch.controlDialog(this,menu);
         LinearLayout panel=panel();
         // Pod Programs has its own panel on the Bunker; this section only appears while there is something to stop or check.
         if(running||busy)section(panel,"Lunar Tear");
@@ -413,7 +422,11 @@ public final class MainActivity extends Activity {
         // Stopping never puts the service in the foreground, so it must not be started as a foreground service.
         if(ServerService.STOP.equals(action)||ServerService.CLOSE_TOOLS.equals(action))startService(intent);else startForegroundService(intent);
     }
-    private void openGame(){
+    @Override protected void controllerToggle() {
+        if (getIntent().getBooleanExtra("fromGame", false) && running && !busy && !tools) openGame(true);
+    }
+    private void openGame(){ openGame(false); }
+    private void openGame(boolean resume){
         Intent intent=null;
         try {
             android.content.pm.ApplicationInfo info=getPackageManager().getApplicationInfo(getPackageName(),PackageManager.GET_META_DATA);
@@ -423,6 +436,7 @@ public final class MainActivity extends Activity {
         } catch(PackageManager.NameNotFoundException ignored){}
         if(intent==null)dialog().setTitle(Text.of("Install the Bunker game")).setMessage(Text.of("Install the game built by the Bunker. The original game can't connect to Lunar Tear.")).setPositiveButton("OK",null).show();
         else {
+            if (resume) intent.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
             String unity=DisplayPatch.unityArguments(this);
             if(unity!=null)intent.putExtra("unity",unity);
             startActivity(intent);
