@@ -1195,7 +1195,7 @@ button.secondary, .button.secondary { background: transparent; color: var(--acce
    on the left that scrolls by itself, the page takes the rest of the width, and
    the sign-off leaves the bottom edge, so a page shows more than a few lines.
    Tablets and unfolded phones in landscape keep the tabs on top. */
-@media (orientation: landscape) and (max-height: 540px) {
+@media (orientation: landscape) and (max-height: 540px) and (min-width: 560px) {
   nav.primary {
     position: fixed;
     top: 0;
