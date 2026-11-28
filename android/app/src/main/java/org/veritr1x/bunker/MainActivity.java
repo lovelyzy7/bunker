@@ -58,9 +58,9 @@ public final class MainActivity extends ControllerActivity {
         else if(foreground&&!busy&&!running&&!tools&&!autoAttempted&&FilesStore.ready(this)){autoAttempted=true;run(ServerService.START,null);}
         return true;
     }));
-    // TODO(二轮): 上游 launchAfterIndex = ARCHIVE 索引就绪后拉起游戏（ClientDays/DataUpdate 接线同批）。
-    // 二轮并入前空转（调用方已置 launchWhenReady=false 防重复）。
-    private void launchAfterIndex(){}
+    // The fork has no archive index to wait for (ArchiveActivity is WebView-based,
+    // no android_archive build): once the server is running, open the game directly.
+    private void launchAfterIndex(){ openGame(); }
     private final ServiceConnection connection=new ServiceConnection(){
         public void onServiceConnected(ComponentName name,IBinder binder){service=new Messenger(binder);query(1);}
         public void onServiceDisconnected(ComponentName name){service=null;running=false;busy=false;serverState="Server stopped";serverDetail=Text.of("Tap Deploy to start it again.");refresh();}
