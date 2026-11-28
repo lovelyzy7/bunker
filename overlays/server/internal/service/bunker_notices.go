@@ -280,6 +280,18 @@ func (s *Notices) read(name string) ([]byte, bool) {
 	return nil, false
 }
 
+// PackFile is a file of the notice pack (the recreated banners read it,
+// translation/banners.go); os.ErrNotExist when the pack or the file is absent.
+func (s *Notices) PackFile(name string) ([]byte, error) {
+	if !s.load() {
+		return nil, os.ErrNotExist
+	}
+	if b, ok := s.read(name); ok {
+		return b, nil
+	}
+	return nil, os.ErrNotExist
+}
+
 func (s *Notices) serveImage(w http.ResponseWriter, key string) {
 	if !s.load() {
 		w.WriteHeader(http.StatusNotFound)

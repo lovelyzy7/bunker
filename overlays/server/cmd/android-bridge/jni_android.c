@@ -159,6 +159,7 @@ JNIEXPORT jstring JNICALL Java_org_veritr1x_bunker_NativeBridge_exportLogs(JNIEn
     if (d) (*env)->ReleaseStringUTFChars(env, dir, d);
     if (i) (*env)->ReleaseStringUTFChars(env, info, i);
     return result(env, error);
+}
 JNIEXPORT jstring JNICALL Java_org_veritr1x_bunker_NativeBridge_exportAppLogs(JNIEnv *env, jclass type, jstring dir, jstring files, jstring tools, jint fd, jstring info) {
     const char *d = (*env)->GetStringUTFChars(env, dir, NULL);
     const char *a = (*env)->GetStringUTFChars(env, files, NULL);

@@ -31,6 +31,7 @@ import (
 	"lunar-tear/server/internal/pvp"
 	"lunar-tear/server/internal/runtime"
 	"lunar-tear/server/internal/service"
+	"lunar-tear/server/internal/translation"
 	gamestore "lunar-tear/server/internal/store"
 	"lunar-tear/server/internal/store/sqlite"
 	"lunar-tear/server/migrations"
@@ -230,13 +231,21 @@ func Start(dataRoot, assetRoot string) (err error) {
 		octoRoot, platform = filepath.Join(filepath.Dir(assetRoot), "Library", "octo"), "ios"
 	}
 	links := service.NewOctoLinks(octoRoot, assetRoot, platform)
-	go links.Sweep()
 	// The game's Notices screen, from the notice pack the launcher copies in.
 	notices := service.NewNotices(service.NoticePackPath(assetRoot), gametime.NowMillis)
 	notices.UseCalendar(gametime.CalendarOffset, gametime.ViewOffset)
 	service.SetNotices(notices)
 	service.SetPanelWeb(notices) // the Anecdotes' official page, from the pack's web app
-	octo := links.Wrap(cdn.Handler())
+	// Bunker's own banners (the recreated event banners, translation/banners.go):
+	// served inside OctoLinks, so a cache entry is still unlinked before its copy
+	// is downloaded, and OctoLinks links banner downloads to their copies
+	// (started before the sweep, which links what is already cached).
+	translator := translation.New(assetRoot, dataRoot, platform)
+	translator.UseNoticePack(notices.PackFile)
+	translator.Start()
+	links.AlsoLink(translator.File)
+	go links.Sweep()
+	octo := links.Wrap(translator.Wrap(cdn.Handler()))
 	cdnMux.Handle("/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if service.IsNoticePath(r.URL.Path) {
 			notices.ServeHTTP(w, r)

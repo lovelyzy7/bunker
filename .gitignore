@@ -6,6 +6,8 @@
 /inputs/
 /phone-assets/
 /android/.gradle/
+/android/Python/
+
 /android/build/
 /android/app/build/
 /android/local.properties

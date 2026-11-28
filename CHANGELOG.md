@@ -1,3 +1,43 @@
+## 1.12.26 (2026-11-28)
+
+Content ported from upstream 1.11.0–1.12.26（按裁定子集移植：iOS/桌面平台、
+bunker-server、多语言系统、Arena 战斗MOD与链接下载不进；版本号与原版对齐）.
+
+**复刻活动**：每轮活动显示它自己的 banner（en/ja/ko 59 轮全部重建，
+event_banner_900 由模板 512 重建；日历横幅随轮切换）；每日任务从首周起
+（上游 1.12.3 6af5be7 + 1002 修复 9cf9dad）；复刻轮独立任务（每轮自己的
+任务副本与布局，1.12.8）；Set beside Grant 与导航条滚动持久化（1.12.8b）。
+
+**掉落补全（1.12.9）**：bunker_listed_drops/drop_boost/exp_bonus/
+collection_bonus/bonuses 全量补齐（上游 13 提交链），Custom name 支持。
+
+**任务与世界（1.12.10）**：19 死任务规则 rules_extra.json；指名召唤计数；
+世界地图 gimmick 1024→4096。
+
+**Deck Builder（1.12.13）**：空存档守卫，不再崩溃。
+
+**召唤（1.12.14）**：补 9 个缺失活动召唤。
+
+**界面修复（1.12.15）**：Bunker 按钮徽标对齐；十连冻结容差。
+
+**手柄（1.12.16-22）**：手机手柄映射链（上游 f530990 + 926ce31）。
+
+**Patcher（1.12.20）**：日历按钮与循环表间距（上游 37ab84e）。
+
+**日志导出（1.12.23）**：扩展移动端日志导出（上游 b64d6be）。
+
+**许可（1.12.24）**：LUNAR_TEAR_LICENSE.txt 改从 upstream/lunar-tear/LICENSE
+（上游 4dfb5c2）。
+
+**Web builder**：headline "Relive NieR Re[in]carnation"（上游 1.12.5）。
+
+**键盘修复（1.12.7）**：横屏媒体查询加 min-width: 560px。
+
+**重建公告包**：83 公告带考古图完整重建（build_event_notices），事件横幅与
+Mama's News 复刻图内嵌（web/bunker/banners、web/bunker/promotion）。
+
+**平台收敛**：移除 Windows/Linux 桌面平台，纯 Android 发布。
+
 # Changelog
 
 ## 1.10.5 (2026-11-10)
