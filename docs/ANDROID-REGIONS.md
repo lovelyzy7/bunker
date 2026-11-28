@@ -11,6 +11,18 @@ before an output APK is written. Renaming an APK does not affect detection.
 | Global, English/Korean | `com.square_enix.android_googleplay.nierspww` | Korean gameplay, notices, ten-pull and broad menu smoke test checked on emulator |
 | Japanese | `com.square_enix.android_googleplay.nierspjp` | Experimental; gameplay, ten-pull, Arena battle and broad menu smoke test checked on emulator |
 
+## Installing both clients
+
+The two clients can be installed side by side (global `nierspww` + Japanese
+`nierspjp`); the packages are different so Android keeps both. Each server
+binds the same local ports (8003/8080/3000), so only one server can run at a
+time unless one of the builds was made with `--port-offset` (for example
+`--port-offset 30000`, which moves the Japanese client to 38003/38080/33000).
+Build one client with an offset and use the same offset for every update of
+that client (see [BUILD.md](BUILD.md#keep-your-saves)). Verified on device:
+both clients running at once, each talking to its own server.
+
+
 Both inspected APKs report version **3.7.1**, version code **152**, ARM64.
 The Korean/English release uses the same `nierspww` package as the global
 release. A separate `nierspkr` binary has not been found or assumed. Choosing Korean in the global
